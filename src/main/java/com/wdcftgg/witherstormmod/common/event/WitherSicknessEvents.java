@@ -72,7 +72,7 @@ public final class WitherSicknessEvents {
             }
         }
 
-        for (Entity entity : event.world.loadedEntityList) {
+        for (Entity entity : new ArrayList<Entity>(event.world.loadedEntityList)) {
             if (!(entity instanceof EntityLivingBase)) continue;
             EntityLivingBase living = (EntityLivingBase) entity;
             WitherSicknessTracker tracker = WitherSicknessCapability.get(living);
