@@ -48,6 +48,7 @@ public class WitherStormPhaseModel extends ModelBase {
     }
 
     private final Form form;
+    private final boolean placeholder;
     private final PartDefinition rootDefinition;
     private final ModelRenderer mass;
     private final ModelRenderer lowResMass;
@@ -55,8 +56,22 @@ public class WitherStormPhaseModel extends ModelBase {
     private final List<ModelRenderer> heads = new ArrayList<ModelRenderer>();
     private final List<TentacleParts> tentacles = new ArrayList<TentacleParts>();
 
+    private WitherStormPhaseModel() {
+        this.form = Form.COMMAND_BLOCK;
+        this.placeholder = true;
+        this.rootDefinition = null;
+        this.mass = null;
+        this.lowResMass = null;
+        this.commandBlockBase = null;
+    }
+
+    public static WitherStormPhaseModel createPlaceholder() {
+        return new WitherStormPhaseModel();
+    }
+
     public WitherStormPhaseModel(Form form) {
         this.form = form;
+        this.placeholder = false;
         textureWidth = 160;
         textureHeight = 160;
         ModelRenderer root = new ModelRenderer(this);
@@ -156,6 +171,7 @@ public class WitherStormPhaseModel extends ModelBase {
 
     @Override
     public void render(Entity entity, float limbSwing, float limbSwingAmount, float age, float yaw, float pitch, float scale) {
+        if (placeholder) return;
         WitherStormEntity storm = (WitherStormEntity) entity;
         animate(storm, age, yaw, pitch);
         if (commandBlockBase != null) {
@@ -250,6 +266,7 @@ public class WitherStormPhaseModel extends ModelBase {
     }
 
     public void renderHeads(WitherStormEntity storm, float scale, IntPredicate predicate) {
+        if (placeholder) return;
         float scaleForHead = headScale();
         for (int geometryIndex = 0; geometryIndex < heads.size(); geometryIndex++) {
             int head = logicalHead(geometryIndex);
@@ -276,6 +293,7 @@ public class WitherStormPhaseModel extends ModelBase {
     }
 
     public void renderSantaHats(WitherStormEntity storm, SantaHatModel santaHat, float scale) {
+        if (placeholder) return;
         float scaleForHead = headScale();
         for (int i = 0; i < heads.size(); i++) {
             if (storm.areOtherHeadsDisabled() && logicalHead(i) != 0) continue;

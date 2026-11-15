@@ -18,6 +18,7 @@ import com.wdcftgg.witherstormmod.client.particle.CommandBlockParticle;
 import com.wdcftgg.witherstormmod.client.particle.PhlegmBlockParticle;
 import com.wdcftgg.witherstormmod.client.particle.TractorBeamParticle;
 import com.wdcftgg.witherstormmod.client.render.TractorBeamRenderer;
+import com.wdcftgg.witherstormmod.client.render.WitherStormModelLifecycle;
 import com.wdcftgg.witherstormmod.client.render.WitherStormRenderer;
 import com.wdcftgg.witherstormmod.client.render.DistantProjection;
 import com.wdcftgg.witherstormmod.client.render.DistantStormRenderTracker;
@@ -254,6 +255,7 @@ public final class WitherStormClientEvents {
             SYMBIONT_HEARTBEAT_LOOPS.clear();
             bowelsMoodDelay = 0;
             PostProcessingShaders.INSTANCE.setSource(null);
+            WitherStormModelLifecycle.clearAll();
             return;
         }
         if (witherStormLoopWorld != minecraft.world) {
@@ -275,6 +277,7 @@ public final class WitherStormClientEvents {
 
 
         if (!minecraft.isGamePaused()) {
+            WitherStormModelLifecycle.tickActive();
             spawnFormidibombParticles(minecraft);
             spawnSymbiontDragonFireballParticles(minecraft);
             spawnWitherStormParticles(minecraft);

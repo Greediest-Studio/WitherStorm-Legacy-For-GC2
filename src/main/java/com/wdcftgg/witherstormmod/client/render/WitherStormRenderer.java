@@ -50,21 +50,71 @@ public class WitherStormRenderer extends RenderLiving<WitherStormEntity> {
             new ResourceLocation(Tags.MOD_ID, "textures/entity/wither_storm/wither_storm_exploding.png");
     private static final boolean APRIL_FOOLS_DATE = SpecialDay.isAprilFoolsDate();
     private final Map<Form, WitherStormPhaseModel> models = new EnumMap<Form, WitherStormPhaseModel>(Form.class);
+    private final Map<Form, Long> modelLastUsedTicks = new EnumMap<Form, Long>(Form.class);
+    private final WitherStormPhaseModel placeholderModel;
+    private final WitherStormArmorLayer armorLayer;
     private final Map<WitherStormEntity, Map<DebrisCluster, DebrisBufferCache>> debrisBufferCaches =
             new WeakHashMap<WitherStormEntity, Map<DebrisCluster, DebrisBufferCache>>();
 
     public WitherStormRenderer(RenderManager renderManager) {
-        super(renderManager, new WitherStormPhaseModel(Form.COMMAND_BLOCK), 0.0F);
-        models.put(Form.COMMAND_BLOCK, (WitherStormPhaseModel) mainModel);
-        for (Form form : Form.values()) {
-            if (form != Form.COMMAND_BLOCK) models.put(form, new WitherStormPhaseModel(form));
-        }
+        super(renderManager, WitherStormPhaseModel.createPlaceholder(), 0.0F);
+        placeholderModel = (WitherStormPhaseModel) mainModel;
         addLayer(new WitherStormHurtLayer(this));
         addLayer(new WitherStormEmissiveLayer(this));
-        addLayer(new WitherStormArmorLayer(this));
+        armorLayer = new WitherStormArmorLayer(this);
+        addLayer(armorLayer);
         addLayer(new SantaHatLayer(this));
         addLayer(new WitherStormPulseLayer(this));
-        LegacyRenderBufferer.INSTANCE.registerInvalidator(this::clearDebrisBufferCaches);
+        LegacyRenderBufferer.INSTANCE.registerInvalidator(this::clearCachedResources);
+        WitherStormModelLifecycle.registerRenderer(this);
+    }
+
+    private WitherStormPhaseModel getOrCreateModel(Form form) {
+        WitherStormPhaseModel model = models.get(form);
+        if (model == null) {
+            model = new WitherStormPhaseModel(form);
+            models.put(form, model);
+        }
+        modelLastUsedTicks.put(form, WitherStormModelLifecycle.getActiveTicks());
+        return model;
+    }
+
+    void evictIdleModels(long now, long maxIdleTicks) {
+        if (!models.isEmpty()) {
+            boolean removedMain = false;
+            for (Form form : Form.values()) {
+                WitherStormPhaseModel cached = models.get(form);
+                if (cached == null) continue;
+                Long lastUsed = modelLastUsedTicks.get(form);
+                if (lastUsed == null || now - lastUsed.longValue() >= maxIdleTicks) {
+                    models.remove(form);
+                    modelLastUsedTicks.remove(form);
+                    if (mainModel == cached) {
+                        removedMain = true;
+                    }
+                    WitherStormModelLifecycle.disposeModel(cached);
+                }
+            }
+            if (removedMain || models.isEmpty()) {
+                mainModel = placeholderModel;
+            }
+        }
+        armorLayer.evictIfIdle(now, maxIdleTicks);
+    }
+
+    void clearModelCaches() {
+        for (WitherStormPhaseModel cached : models.values()) {
+            WitherStormModelLifecycle.disposeModel(cached);
+        }
+        models.clear();
+        modelLastUsedTicks.clear();
+        mainModel = placeholderModel;
+        armorLayer.clearModel();
+    }
+
+    private void clearCachedResources() {
+        clearDebrisBufferCaches();
+        clearModelCaches();
     }
 
     @Override
@@ -75,7 +125,7 @@ public class WitherStormRenderer extends RenderLiving<WitherStormEntity> {
         DistantProjection.FogState previousFog = extendedProjection
                 ? DistantProjection.pushDistantFog(entity, WitherStormClientConfig.distantFog) : null;
         try {
-            mainModel = models.get(fetchForm(entity));
+            mainModel = getOrCreateModel(fetchForm(entity));
             renderDebrisClusters(entity, x, y, z, partialTicks);
             super.doRender(entity, x, y, z, entityYaw, partialTicks);
             if (entity.getDeathTime() > 0) {

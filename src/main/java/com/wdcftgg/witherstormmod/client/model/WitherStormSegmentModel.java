@@ -21,13 +21,26 @@ public final class WitherStormSegmentModel extends ModelBase {
     private static final int[] GEOMETRY_TO_HEAD = {2, 0, 1};
     private static final float[] HEAD_ANIMATION_OFFSETS = {0.0F, 175.0F, 100.0F};
     private static final float MAXIMUM_HEAD_YAW = 80.0F;
+    private final boolean placeholder;
     private final PartDefinition rootDefinition;
     private final ModelRenderer mass;
     private final ModelRenderer lowResMass;
     private final List<ModelRenderer> heads = new ArrayList<ModelRenderer>();
     private final List<TentacleParts> tentacles = new ArrayList<TentacleParts>();
 
+    private WitherStormSegmentModel(boolean placeholder) {
+        this.placeholder = placeholder;
+        this.rootDefinition = null;
+        this.mass = null;
+        this.lowResMass = null;
+    }
+
+    public static WitherStormSegmentModel createPlaceholder() {
+        return new WitherStormSegmentModel(true);
+    }
+
     public WitherStormSegmentModel() {
+        this.placeholder = false;
         textureWidth = 160;
         textureHeight = 160;
         ModelRenderer root = new ModelRenderer(this);
@@ -83,6 +96,7 @@ public final class WitherStormSegmentModel extends ModelBase {
     @Override
     public void render(Entity entity, float limbSwing, float limbSwingAmount, float age,
                        float yaw, float pitch, float scale) {
+        if (placeholder) return;
         SupplementalEntities.WitherStormSegmentEntity segment =
                 (SupplementalEntities.WitherStormSegmentEntity) entity;
         float partialTicks = MathHelper.clamp(age - segment.ticksExisted, 0.0F, 1.0F);
@@ -102,6 +116,7 @@ public final class WitherStormSegmentModel extends ModelBase {
 
     public void renderHeads(SupplementalEntities.WitherStormSegmentEntity segment,
                             float scale, IntPredicate predicate) {
+        if (placeholder) return;
         for (int index = 0; index < heads.size(); index++) {
             int headIndex = logicalHead(index);
             if (!predicate.test(headIndex)
@@ -124,6 +139,7 @@ public final class WitherStormSegmentModel extends ModelBase {
 
     public void renderSantaHats(SupplementalEntities.WitherStormSegmentEntity segment,
                                 SantaHatModel santaHat, float scale) {
+        if (placeholder) return;
         for (int index = 0; index < heads.size(); index++) {
             if (segment.areOtherHeadsDisabled() && logicalHead(index) != 0) continue;
             GlStateManager.pushMatrix();

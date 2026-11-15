@@ -15,8 +15,8 @@ public final class WitherStormArmorLayer implements LayerRenderer<WitherStormEnt
             new ResourceLocation("textures/entity/wither/wither_armor.png");
 
     private final WitherStormRenderer renderer;
-    private final WitherStormPhaseModel armorModel =
-            new WitherStormPhaseModel(WitherStormPhaseModel.Form.COMMAND_BLOCK);
+    private WitherStormPhaseModel armorModel;
+    private long lastUsedTick = -1L;
 
     public WitherStormArmorLayer(WitherStormRenderer renderer) {
         this.renderer = renderer;
@@ -27,6 +27,10 @@ public final class WitherStormArmorLayer implements LayerRenderer<WitherStormEnt
                               float partialTicks, float ageInTicks, float netHeadYaw,
                               float headPitch, float scale) {
         if (!entity.isArmored()) return;
+        if (armorModel == null) {
+            armorModel = new WitherStormPhaseModel(WitherStormPhaseModel.Form.COMMAND_BLOCK);
+        }
+        lastUsedTick = WitherStormModelLifecycle.getActiveTicks();
 
         renderer.bindTexture(WITHER_ARMOR);
         GlStateManager.depthMask(!entity.isInvisible());
@@ -59,6 +63,18 @@ public final class WitherStormArmorLayer implements LayerRenderer<WitherStormEnt
             GlStateManager.depthMask(true);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         }
+    }
+
+    void evictIfIdle(long now, long maxIdleTicks) {
+        if (armorModel != null && lastUsedTick >= 0L && now - lastUsedTick >= maxIdleTicks) {
+            clearModel();
+        }
+    }
+
+    void clearModel() {
+        WitherStormModelLifecycle.disposeModel(armorModel);
+        armorModel = null;
+        lastUsedTick = -1L;
     }
 
     @Override

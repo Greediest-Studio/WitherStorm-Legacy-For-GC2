@@ -15,13 +15,44 @@ public final class WitherStormSegmentRenderer
     private static final ResourceLocation EXPLODING_TEXTURE = new ResourceLocation(Tags.MOD_ID,
             "textures/entity/wither_storm/wither_storm_exploding.png");
 
+    private final WitherStormSegmentModel placeholderModel;
+    private WitherStormSegmentModel activeModel;
+    private long lastUsedTick = -1L;
+
     public WitherStormSegmentRenderer(RenderManager manager) {
-        super(manager, new WitherStormSegmentModel(), 0.0F,
+        super(manager, WitherStormSegmentModel.createPlaceholder(), 0.0F,
                 "textures/entity/wither_storm/wither_storm.png", 2.0F);
+        this.placeholderModel = (WitherStormSegmentModel) mainModel;
         addLayer(new WitherStormSegmentHurtLayer(this));
         addLayer(new WitherStormSegmentEmissiveLayer(this));
         addLayer(new WitherStormSegmentSantaHatLayer(this));
         addLayer(new WitherStormSegmentPulseLayer(this));
+        LegacyRenderBufferer.INSTANCE.registerInvalidator(this::clearModelCache);
+        WitherStormModelLifecycle.registerSegmentRenderer(this);
+    }
+
+    @Override
+    public void doRender(SupplementalEntities.WitherStormSegmentEntity entity,
+                         double x, double y, double z, float entityYaw, float partialTicks) {
+        if (activeModel == null) {
+            activeModel = new WitherStormSegmentModel();
+        }
+        mainModel = activeModel;
+        lastUsedTick = WitherStormModelLifecycle.getActiveTicks();
+        super.doRender(entity, x, y, z, entityYaw, partialTicks);
+    }
+
+    void evictIdleModel(long now, long maxIdleTicks) {
+        if (activeModel != null && lastUsedTick >= 0L && now - lastUsedTick >= maxIdleTicks) {
+            clearModelCache();
+        }
+    }
+
+    void clearModelCache() {
+        WitherStormModelLifecycle.disposeModel(activeModel);
+        activeModel = null;
+        lastUsedTick = -1L;
+        mainModel = placeholderModel;
     }
 
     @Override
