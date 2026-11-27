@@ -56,10 +56,18 @@ public class FireResistantItemEntity extends EntityItem {
     @Override
     public boolean attackEntityFrom(DamageSource source, float amount) {
         ItemStack stack = getItem();
-        if (isInvulnerableExceptToBypassDamage(stack)) {
+        if (isInvulnerableExceptToBypassDamage(stack)
+                || (source.isExplosion() && isCommandBlockBook(stack))) {
             return source.canHarmInCreative() && super.attackEntityFrom(source, amount);
         }
         return !source.isFireDamage() && super.attackEntityFrom(source, amount);
+    }
+
+    private static boolean isCommandBlockBook(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        ResourceLocation name = stack.getItem().getRegistryName();
+        return name != null && Tags.MOD_ID.equals(name.getNamespace())
+                && "command_block_book".equals(name.getPath());
     }
 
     private static boolean isInvulnerableExceptToBypassDamage(ItemStack stack) {
