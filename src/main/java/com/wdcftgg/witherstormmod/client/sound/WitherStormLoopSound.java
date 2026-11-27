@@ -77,7 +77,7 @@ public class WitherStormLoopSound extends MovingSound {
     @Override
     public void update() {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (clientWorld != minecraft.world) {
+        if (minecraft.world == null || clientWorld != minecraft.world) {
             donePlaying = true;
             return;
         }

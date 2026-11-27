@@ -495,8 +495,9 @@ public final class WitherStormClientEvents {
         Minecraft minecraft = Minecraft.getMinecraft();
         ISound sound = event.getResultSound();
         if (!WitherStormConfig.occludeSoundsUnderground || minecraft.player == null
-                || sound == null || WorldUtil.isInAnOpenArea(minecraft.player)
-                || !isOccludedWitherStormSound(sound.getSoundLocation())) return;
+                || minecraft.player.world == null || sound == null
+                || !isOccludedWitherStormSound(sound.getSoundLocation())
+                || WorldUtil.isInAnOpenArea(minecraft.player)) return;
 
         float depth = MathHelper.clamp((float) -minecraft.player.posY + 40.0F, 0.0F, 20.0F);
         try {
@@ -511,8 +512,9 @@ public final class WitherStormClientEvents {
     }
 
     private static boolean isOccludedWitherStormSound(ResourceLocation sound) {
-        return sound != null && WitherStormEntity.isOccludedSound(
-                ForgeRegistries.SOUND_EVENTS.getValue(sound));
+        return sound != null && Tags.MOD_ID.equals(sound.getNamespace())
+                && WitherStormEntity.isOccludedSound(
+                        ForgeRegistries.SOUND_EVENTS.getValue(sound));
     }
 
     @SubscribeEvent
@@ -1210,7 +1212,7 @@ public final class WitherStormClientEvents {
             bowelsMoodDelay = 240 + minecraft.world.rand.nextInt(240);
             SoundEvent moodSound = ModSounds.get("bowels_mood");
             if (moodSound != null) {
-                BlockPos position = minecraft.player.getPosition().add(
+                BlockPos position = WorldUtil.getEntityPosition(minecraft.player).add(
                         minecraft.world.rand.nextInt(17) - 8,
                         minecraft.world.rand.nextInt(9) - 4,
                         minecraft.world.rand.nextInt(17) - 8);

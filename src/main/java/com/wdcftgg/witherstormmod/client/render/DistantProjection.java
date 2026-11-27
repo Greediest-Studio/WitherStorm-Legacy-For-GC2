@@ -3,6 +3,7 @@ package com.wdcftgg.witherstormmod.client.render;
 import com.wdcftgg.witherstormmod.client.OptifineCompat;
 import com.wdcftgg.witherstormmod.client.WitherStormClientConfig;
 import com.wdcftgg.witherstormmod.common.entity.DistantStormPart;
+import com.wdcftgg.witherstormmod.common.util.WorldUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
@@ -74,7 +75,7 @@ public final class DistantProjection {
             GlStateManager.disableFog();
             return previous;
         }
-        if (entity.world != null && !entity.world.isBlockLoaded(entity.getPosition(), false)) {
+        if (entity.world != null && !entity.world.isBlockLoaded(WorldUtil.getEntityPosition(entity), false)) {
             if (enabled) {
                 float farPlane = getFarPlane();
                 GlStateManager.enableFog();

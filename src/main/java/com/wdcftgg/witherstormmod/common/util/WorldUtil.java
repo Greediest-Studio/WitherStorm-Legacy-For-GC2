@@ -61,12 +61,22 @@ public final class WorldUtil {
     }
 
 
+    public static BlockPos getEntityPosition(Entity entity) {
+        BlockPos position = entity.getPosition();
+        if (position != null) return position;
+        return new BlockPos(entity.posX, entity.posY + 0.5D, entity.posZ);
+    }
+
     public static boolean isInAnOpenArea(Entity entity) {
+        if (entity == null || entity.world == null) return false;
         int lowestHeight = Integer.MAX_VALUE;
-        BlockPos center = entity.getPosition();
+        BlockPos center = getEntityPosition(entity);
+        BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
         for (int offsetX = -5; offsetX < 5; offsetX++) {
             for (int offsetZ = -5; offsetZ < 5; offsetZ++) {
-                int height = entity.world.getHeight(center.add(offsetX, 0, offsetZ)).getY();
+                sample.setPos(center.getX() + offsetX, 0, center.getZ() + offsetZ);
+                BlockPos top = entity.world.getHeight(sample);
+                int height = top != null ? top.getY() : 0;
                 lowestHeight = Math.min(lowestHeight, height);
             }
         }
