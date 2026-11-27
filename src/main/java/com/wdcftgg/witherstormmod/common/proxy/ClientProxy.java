@@ -63,14 +63,23 @@ import net.minecraft.client.renderer.entity.RenderDragonFireball;
 import net.minecraft.entity.item.EntityPainting;
 import com.wdcftgg.witherstormmod.client.render.TentacleSpikeRenderer;
 import com.wdcftgg.witherstormmod.client.render.BlockClusterRenderer;
+import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
 public class ClientProxy extends CommonProxy {
 
     @Override
+    public void construct(FMLConstructionEvent event) {
+        // Mount before FMLClientHandler.beginMinecraftLoading's initial refreshResources() to avoid a redundant reload.
+        BundledResourcePackInstaller.mount();
+    }
+
+    @Override
     public void preInit(FMLPreInitializationEvent event) {
-        BundledResourcePackInstaller.install();
+        if (!BundledResourcePackInstaller.isMounted()) {
+            BundledResourcePackInstaller.install();
+        }
         PostProcessingShaders.INSTANCE.initialize();
         WitherStormResourceConfigManager.initialize();
         LegacyRenderBufferer.INSTANCE.initialize();

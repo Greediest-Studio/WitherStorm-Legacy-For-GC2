@@ -31,6 +31,7 @@ import com.wdcftgg.witherstormmod.common.world.BowelsDimensions;
 import com.wdcftgg.witherstormmod.common.world.ChunkLoadingManager;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
@@ -62,14 +63,24 @@ public class WitherStormMod {
         return date.getMonthValue() == 4 && date.getDayOfMonth() == 1;
     }
 
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
-        WitherStormSelectorHandler.register();
+    private static void initializeBundledResources() {
         try {
             BundledResources.initialize();
         } catch (java.io.IOException exception) {
             throw new IllegalStateException("Unable to initialize the bundled Wither Storm resources", exception);
         }
+    }
+
+    @Mod.EventHandler
+    public void construct(FMLConstructionEvent event) {
+        initializeBundledResources();
+        proxy.construct(event);
+    }
+
+    @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        WitherStormSelectorHandler.register();
+        initializeBundledResources();
         UpstreamBlockTags.initialize();
         UpstreamEntityTags.initialize();
         UpstreamItemTags.initialize();

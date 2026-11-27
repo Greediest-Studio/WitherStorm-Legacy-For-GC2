@@ -8,10 +8,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import com.wdcftgg.witherstormmod.common.tile.WitheredPhlegmTileEntity;
 import com.wdcftgg.witherstormmod.common.network.ModNetwork;
+import net.minecraftforge.fml.common.event.FMLConstructionEvent;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
 public class CommonProxy {
+
+    public void construct(FMLConstructionEvent event) {
+    }
 
     public void preInit(FMLPreInitializationEvent event) {
     }
