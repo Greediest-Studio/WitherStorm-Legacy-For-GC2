@@ -5,7 +5,6 @@ import com.wdcftgg.witherstormmod.common.access.EntityLivingBaseDeathProtectionA
 import com.wdcftgg.witherstormmod.common.capability.WitherSicknessCapability;
 import com.wdcftgg.witherstormmod.common.capability.WitherSicknessTracker;
 import com.wdcftgg.witherstormmod.common.util.WorldUtil;
-import com.wdcftgg.witherstormmod.WitherStormMod;
 import com.wdcftgg.witherstormmod.common.config.WitherStormConfig;
 import com.wdcftgg.witherstormmod.common.entity.SickenedMobEntity;
 import com.wdcftgg.witherstormmod.common.entity.SupplementalEntities;
@@ -41,8 +40,6 @@ import java.util.List;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID)
 public final class WitherSicknessEvents {
-    private static long lastProfileTick = Long.MIN_VALUE;
-    private static long profileNanos;
     private WitherSicknessEvents() {
     }
 
@@ -58,28 +55,43 @@ public final class WitherSicknessEvents {
     @SubscribeEvent
     public static void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.phase != TickEvent.Phase.START || event.world.isRemote) return;
-        long profileStart = System.nanoTime();
-        List<EntityLivingBase> storms = new ArrayList<EntityLivingBase>();
+        List<Entity> loadedEntities = event.world.loadedEntityList;
+        if (loadedEntities.isEmpty()) return;
+
+        boolean isBowels = event.world.provider.getDimension() == BowelsDimensions.DIMENSION_ID;
+        List<EntityLivingBase> storms = null;
         for (WitherStormEntity storm : WorldUtil.getCachedStorms(event.world)) {
             if (storm.getPhase() > 1) {
+                if (storms == null) storms = new ArrayList<EntityLivingBase>();
                 storms.add(storm);
             }
         }
-        for (Entity entity : event.world.loadedEntityList) {
+        int loadedCount = loadedEntities.size();
+        for (int i = 0; i < loadedCount; i++) {
+            Entity entity = loadedEntities.get(i);
             if (entity instanceof SupplementalEntities.WitherStormSegmentEntity
                     && ((SupplementalEntities.WitherStormSegmentEntity) entity).getPhase() > 1) {
+                if (storms == null) storms = new ArrayList<EntityLivingBase>();
                 storms.add((SupplementalEntities.WitherStormSegmentEntity) entity);
             }
         }
 
-        for (Entity entity : new ArrayList<Entity>(event.world.loadedEntityList)) {
+        boolean hasActiveStorms = isBowels || storms != null;
+        List<Entity> snapshot = new ArrayList<Entity>(loadedEntities);
+        for (int i = 0, size = snapshot.size(); i < size; i++) {
+            Entity entity = snapshot.get(i);
             if (!(entity instanceof EntityLivingBase)) continue;
             EntityLivingBase living = (EntityLivingBase) entity;
             WitherSicknessTracker tracker = WitherSicknessCapability.get(living);
             if (tracker == null) continue;
-            boolean nearStorm = living.dimension == BowelsDimensions.DIMENSION_ID;
-            if (!nearStorm) {
-                for (EntityLivingBase storm : storms) {
+            if (!hasActiveStorms && !tracker.hasActiveState()) {
+                tracker.tick();
+                continue;
+            }
+            boolean nearStorm = isBowels;
+            if (!nearStorm && storms != null) {
+                for (int j = 0, stormCount = storms.size(); j < stormCount; j++) {
+                    EntityLivingBase storm = storms.get(j);
                     boolean nearby = storm instanceof WitherStormEntity
                             ? ((WitherStormEntity) storm).isEntityNearby(living)
                             : ((SupplementalEntities.WitherStormSegmentEntity) storm)
@@ -92,16 +104,6 @@ public final class WitherSicknessEvents {
             }
             tracker.setNearStorm(nearStorm);
             tracker.tick();
-        }
-        long elapsed = System.nanoTime() - profileStart;
-        profileNanos += elapsed;
-        long tick = event.world.getTotalWorldTime();
-        if (tick - lastProfileTick >= 200) {
-            WitherStormMod.LOGGER.info("WitherSickness worldTick profile: "
-                    + String.format(java.util.Locale.ROOT, "%.3f",
-                    profileNanos / 1000000.0D / 40) + "ms/tick");
-            lastProfileTick = tick;
-            profileNanos = 0;
         }
     }
 
@@ -171,7 +173,7 @@ public final class WitherSicknessEvents {
                 || !(event.getTarget() instanceof EntityLivingBase)) return;
         EntityLivingBase target = (EntityLivingBase) event.getTarget();
         WitherSicknessTracker tracker = WitherSicknessCapability.get(target);
-        if (tracker != null) {
+        if (tracker != null && (tracker.hasActiveState() || target instanceof EntityPlayer)) {
             ModNetwork.syncWitherSicknessTo(target, tracker.write(),
                     (EntityPlayerMP) event.getEntityPlayer());
         }

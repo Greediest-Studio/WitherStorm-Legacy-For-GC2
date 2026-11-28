@@ -43,6 +43,8 @@ public final class WitherSicknessTracker {
     private boolean beingCured;
     private boolean nearStorm;
     private boolean actuallyImmune = true;
+    private boolean immuneTagEvaluated;
+    private boolean immuneByTag;
     private boolean shouldSynchronize;
 
     public WitherSicknessTracker() {
@@ -154,15 +156,35 @@ public final class WitherSicknessTracker {
         if (tag.hasKey("IsActuallyImmune")) actuallyImmune = tag.getBoolean("IsActuallyImmune");
     }
 
+    private boolean isImmuneToWitherSickness() {
+        if (!WitherStormConfig.witherSicknessEnabled) return true;
+        if (!immuneTagEvaluated) {
+            immuneByTag = UpstreamEntityTags.contains(UpstreamEntityTags.WITHER_SICKNESS_IMMUNE, entity);
+            immuneTagEvaluated = true;
+        }
+        return immuneByTag;
+    }
+
+    public boolean hasActiveState() {
+        return nearStorm || infected || beingCured
+                || proximityTicks > 0 || delayTicks > 0 || cureDelayTicks > 0
+                || contacts > 0 || amplifier > 0;
+    }
+
     public void tick() {
         if (entity == null || entity.world.isRemote) return;
-        boolean immune = !WitherStormConfig.witherSicknessEnabled
-                || UpstreamEntityTags.contains(UpstreamEntityTags.WITHER_SICKNESS_IMMUNE, entity);
+        boolean immune = isImmuneToWitherSickness();
         if (actuallyImmune != immune) {
             actuallyImmune = immune;
-            shouldSynchronize = true;
+            if (hasActiveState() || entity instanceof EntityPlayer) {
+                shouldSynchronize = true;
+            }
         }
         if (actuallyImmune) {
+            synchronizeIfNeeded();
+            return;
+        }
+        if (!hasActiveState()) {
             synchronizeIfNeeded();
             return;
         }
@@ -174,17 +196,21 @@ public final class WitherSicknessTracker {
             if (proximityTicks < getRequiredProximityTicks()) proximityTicks++;
         } else {
             if (proximityTicks > 0) proximityTicks--;
-            if (!infected && amplifierDecreaseTicks < AMPLIFIER_DECREASE_TIME) {
-                amplifierDecreaseTicks++;
-            } else if (!infected) {
-                amplifierDecreaseTicks = 0;
-                if (amplifier > 0) amplifier--;
+            if (!infected && amplifier > 0) {
+                if (amplifierDecreaseTicks < AMPLIFIER_DECREASE_TIME) {
+                    amplifierDecreaseTicks++;
+                } else {
+                    amplifierDecreaseTicks = 0;
+                    amplifier--;
+                }
             }
-            if (contactsDecreaseTicks < CONTACT_DECREASE_TIME) {
-                contactsDecreaseTicks++;
-            } else {
-                contactsDecreaseTicks = 0;
-                if (contacts > 0) contacts--;
+            if (contacts > 0) {
+                if (contactsDecreaseTicks < CONTACT_DECREASE_TIME) {
+                    contactsDecreaseTicks++;
+                } else {
+                    contactsDecreaseTicks = 0;
+                    contacts--;
+                }
             }
         }
 
@@ -212,7 +238,10 @@ public final class WitherSicknessTracker {
             delayTicks = 0;
         }
 
-        if (entity.ticksExisted % 120 == 0) shouldSynchronize = true;
+        if (entity.ticksExisted % 120 == 0
+                && (infected || beingCured || nearStorm || proximityTicks > 0 || delayTicks > 0 || cureDelayTicks > 0)) {
+            shouldSynchronize = true;
+        }
         synchronizeIfNeeded();
     }
 
