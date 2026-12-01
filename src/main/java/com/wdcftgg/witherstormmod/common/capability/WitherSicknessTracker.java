@@ -68,7 +68,9 @@ public final class WitherSicknessTracker {
                 ? WitherStormConfig.lowImmuneCureDelay
                 : WitherStormConfig.cureDelay) * 20);
         requiredContacts = Math.max(1, WitherStormConfig.requiredContacts);
-        if (randomize && entity != null && !entity.world.isRemote) randomizeModifiers(lowImmunity);
+        if (randomize && entity != null && entity.world != null && !entity.world.isRemote) {
+            randomizeModifiers(lowImmunity);
+        }
     }
 
     private void randomizeModifiers(boolean lowImmunity) {
@@ -91,7 +93,8 @@ public final class WitherSicknessTracker {
 
 
     public void randomizeModifiers() {
-        randomizeModifiers(entity != null && isLowImmunity());
+        if (entity == null) return;
+        randomizeModifiers(isLowImmunity());
     }
 
     public void copyFrom(WitherSicknessTracker original) {
@@ -172,7 +175,7 @@ public final class WitherSicknessTracker {
     }
 
     public void tick() {
-        if (entity == null || entity.world.isRemote) return;
+        if (entity == null || entity.world == null || entity.world.isRemote) return;
         boolean immune = isImmuneToWitherSickness();
         if (actuallyImmune != immune) {
             actuallyImmune = immune;
@@ -247,7 +250,7 @@ public final class WitherSicknessTracker {
 
 
     public void tickClient() {
-        if (entity == null || !entity.world.isRemote) return;
+        if (entity == null || entity.world == null || !entity.world.isRemote) return;
         if (isInfected() && delayTicks < getApplicationDelay()) delayTicks++;
         if (isBeingCured() && cureDelayTicks < getCureDelay()) cureDelayTicks++;
     }
