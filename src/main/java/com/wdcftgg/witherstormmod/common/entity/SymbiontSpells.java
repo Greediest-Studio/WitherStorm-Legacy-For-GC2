@@ -50,7 +50,7 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import thedarkcolour.futuremc.entity.trident.Trident;
+import xy177.farmersfuturedelight.common.entity.EntityTrident;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -72,8 +72,8 @@ import java.util.function.Supplier;
 public final class SymbiontSpells {
     private static final Map<Type, SpellType> API_TYPES =
             new EnumMap<Type, SpellType>(Type.class);
-    private static final ResourceLocation FUTURE_MC_TRIDENT =
-            new ResourceLocation("futuremc", "trident");
+    private static final ResourceLocation TRIDENT_ID =
+            new ResourceLocation("farmers_future_delight", "trident");
     private static final Map<SpellType, Type> LEGACY_TYPES =
             new IdentityHashMap<SpellType, Type>();
 
@@ -855,8 +855,8 @@ public final class SymbiontSpells {
             if (randomProjectile == 1) return new EntitySnowball(entity.world, entity);
             if (randomProjectile == 3) return new EntitySpectralArrow(entity.world, entity);
             if (randomProjectile == 4) {
-                Item tridentItem = ForgeRegistries.ITEMS.getValue(FUTURE_MC_TRIDENT);
-                if (tridentItem != null) return new Trident(entity.world, entity, new ItemStack(tridentItem));
+                Item tridentItem = ForgeRegistries.ITEMS.getValue(TRIDENT_ID);
+                if (tridentItem != null) return new EntityTrident(entity.world, entity, new ItemStack(tridentItem));
             }
 
             EntityTippedArrow arrow = new EntityTippedArrow(entity.world, entity);

@@ -187,7 +187,7 @@ public final class UpstreamBlockTags {
         String legacyId = registryName.toString();
         if (sourceId.equals(legacyId)) return true;
         if (sourceId.startsWith("minecraft:")
-                && legacyId.equals("futuremc:" + sourceId.substring("minecraft:".length()))) return true;
+                && legacyId.equals("farmers_future_delight:" + sourceId.substring("minecraft:".length()))) return true;
         if ("minecraft:cobweb".equals(sourceId)) return "minecraft:web".equals(legacyId);
         if ("minecraft:dirt_path".equals(sourceId)) return "minecraft:grass_path".equals(legacyId);
         if ("minecraft:sugar_cane".equals(sourceId)) return "minecraft:reeds".equals(legacyId);
@@ -305,9 +305,9 @@ public final class UpstreamBlockTags {
         if ("minecraft:trapdoors".equals(tagName)) return block instanceof BlockTrapDoor;
         if ("minecraft:campfires".equals(tagName)) {
             ResourceLocation id = block.getRegistryName();
-            return id != null && "futuremc".equals(id.getNamespace()) && id.getPath().contains("campfire");
+            return id != null && "farmers_future_delight".equals(id.getNamespace()) && id.getPath().contains("campfire");
         }
-        if ("forge:barrels".equals(tagName)) return hasRegistryName(block, "futuremc:barrel");
+        if ("forge:barrels".equals(tagName)) return hasRegistryName(block, "farmers_future_delight:barrel");
         if ("forge:bookshelves".equals(tagName)) return block == Blocks.BOOKSHELF;
         if ("forge:chests".equals(tagName)) {
             return block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST || block == Blocks.ENDER_CHEST;

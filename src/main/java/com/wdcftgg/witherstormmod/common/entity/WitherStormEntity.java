@@ -110,7 +110,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.ForgeEventFactory;
-import thedarkcolour.futuremc.entity.trident.Trident;
+import xy177.farmersfuturedelight.common.entity.EntityTrident;
 
 import java.util.List;
 import java.util.UUID;
@@ -2107,7 +2107,7 @@ public class WitherStormEntity extends EntityMob
                     world.playSound(null, owner.posX, owner.posY, owner.posZ,
                             SoundEvents.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 1.0F, 1.0F);
                 }
-                if (!(projectile instanceof Trident)) projectile.setDead();
+                if (!(projectile instanceof EntityTrident)) projectile.setDead();
             }
         }
     }

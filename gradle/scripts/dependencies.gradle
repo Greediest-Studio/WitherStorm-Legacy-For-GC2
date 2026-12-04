@@ -26,10 +26,7 @@ dependencies {
     }
 
     modImplementation 'mezz:jei:4.33.0:dev'
-    modImplementation 'curse.maven:future-mc-310059:6162819'
-    modRuntimeOnly('io.github.chaosunity.forgelin:Forgelin-Continuous:2.0.0.0') {
-        transitive = false
-    }
+    modImplementation 'xy177.farmersfuturedelight:Farmers-Future-Delight:1.6.1'
     modImplementation 'curse.maven:Fugue-1005815:8403977'
     modImplementation 'curse.maven:Classic Bars-317642:2861996'
 

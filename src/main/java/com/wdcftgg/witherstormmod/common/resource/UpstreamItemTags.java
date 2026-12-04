@@ -129,8 +129,8 @@ public final class UpstreamItemTags {
         if ("minecraft:wither_skeleton_skull".equals(sourceId)) {
             return item == Item.getItemFromBlock(Blocks.SKULL) && stack.getMetadata() == 1;
         }
-        if ("minecraft:bamboo".equals(sourceId)) return "futuremc:bamboo".equals(legacyId);
-        if ("minecraft:wither_rose".equals(sourceId)) return "futuremc:wither_rose".equals(legacyId);
+        if ("minecraft:bamboo".equals(sourceId)) return "farmers_future_delight:bamboo".equals(legacyId);
+        if ("minecraft:wither_rose".equals(sourceId)) return "farmers_future_delight:wither_rose".equals(legacyId);
         return false;
     }
 
@@ -147,7 +147,7 @@ public final class UpstreamItemTags {
         }
         if ("minecraft:flowers".equals(tagName)) {
             return block instanceof BlockFlower || block == Blocks.DOUBLE_PLANT
-                    || "futuremc:wither_rose".equals(itemId);
+                    || "farmers_future_delight:wither_rose".equals(itemId);
         }
         return false;
     }

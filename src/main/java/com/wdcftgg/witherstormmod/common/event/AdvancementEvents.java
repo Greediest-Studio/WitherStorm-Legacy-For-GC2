@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import thedarkcolour.futuremc.tile.BellTileEntity;
+import xy177.farmersfuturedelight.common.tile.TileEntityBell;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,7 +32,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID)
 public final class AdvancementEvents {
 
-    private static final ResourceLocation FUTURE_MC_BELL = new ResourceLocation("futuremc", "bell");
+    private static final ResourceLocation BELL_ID = new ResourceLocation("farmers_future_delight", "bell");
     private static final double BELL_STORM_RANGE = 300.0D;
     private static final List<PendingBellUse> PENDING_BELL_USES = new ArrayList<PendingBellUse>();
 
@@ -52,13 +52,13 @@ public final class AdvancementEvents {
                 && event.getUseBlock() != Event.Result.ALLOW) return;
         IBlockState state = event.getWorld().getBlockState(event.getPos());
         Block block = state.getBlock();
-        if (!FUTURE_MC_BELL.equals(block.getRegistryName())
+        if (!BELL_ID.equals(block.getRegistryName())
                 || !canRingFrom(state, event.getFace(), event.getHitVec().y - event.getPos().getY())) return;
         TileEntity tile = event.getWorld().getTileEntity(event.getPos());
-        if (!(tile instanceof BellTileEntity)) return;
-        BellTileEntity bell = (BellTileEntity) tile;
+        if (!(tile instanceof TileEntityBell)) return;
+        TileEntityBell bell = (TileEntityBell) tile;
         PENDING_BELL_USES.add(new PendingBellUse(event.getWorld(), event.getPos(),
-                event.getEntityPlayer().getUniqueID(), bell.isRinging(), bell.getRingingTicks()));
+                event.getEntityPlayer().getUniqueID(), bell.getDirection() != null, (int) bell.getTicks(0.0F)));
     }
 
     @SubscribeEvent
@@ -72,17 +72,18 @@ public final class AdvancementEvents {
             EntityPlayerMP player = event.world.getMinecraftServer().getPlayerList()
                     .getPlayerByUUID(pending.playerUuid);
             TileEntity tile = event.world.getTileEntity(pending.position);
-            if (player == null || !(tile instanceof BellTileEntity)
-                    || !hasRung((BellTileEntity) tile, pending)) continue;
+            if (player == null || !(tile instanceof TileEntityBell)
+                    || !hasRung((TileEntityBell) tile, pending)) continue;
             Entity storm = nearestStorm(event.world, player);
             if (storm != null) ModCriteriaTriggers.RING_BELL_NEAR_STORM.trigger(player, storm);
         }
     }
 
-    private static boolean hasRung(BellTileEntity bell, PendingBellUse pending) {
-        if (!bell.isRinging()) return false;
+    private static boolean hasRung(TileEntityBell bell, PendingBellUse pending) {
+        if (bell.getDirection() == null) return false;
         if (!pending.wasRinging) return true;
-        return bell.getRingingTicks() < pending.ringingTicks || bell.getRingingTicks() <= 1;
+        int ringingTicks = (int) bell.getTicks(0.0F);
+        return ringingTicks < pending.ringingTicks || ringingTicks <= 1;
     }
 
     private static Entity nearestStorm(World world, EntityPlayerMP player) {

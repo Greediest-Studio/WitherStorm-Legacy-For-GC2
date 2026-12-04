@@ -289,9 +289,9 @@ public final class TaintingData {
 
     private static Block resolveReplacementBlock(String name) throws IOException {
         if ("minecraft:wither_rose".equals(name)) {
-            Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("futuremc", "wither_rose"));
+            Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("farmers_future_delight", "wither_rose"));
             if (block == null) {
-                throw new IOException("Future MC wither rose is unavailable for block tainting");
+                throw new IOException("Farmer's Future Delight wither rose is unavailable for block tainting");
             }
             return block;
         }
@@ -403,7 +403,7 @@ public final class TaintingData {
     }
 
     private static String mapFromEntityId(String id) throws IOException {
-        if ("minecraft:bee".equals(id)) return "futuremc:bee";
+        if ("minecraft:bee".equals(id)) return "farmers_future_delight:bee";
         if ("minecraft:cat".equals(id)) return "minecraft:ocelot";
         if ("minecraft:iron_golem".equals(id)) return "minecraft:villager_golem";
         if ("minecraft:snow_golem".equals(id)) return "minecraft:snowman";
@@ -414,7 +414,7 @@ public final class TaintingData {
     }
 
     private static String mapToLegacyEntityId(String id) {
-        if ("minecraft:bee".equals(id)) return "futuremc:bee";
+        if ("minecraft:bee".equals(id)) return "farmers_future_delight:bee";
         if ("minecraft:cat".equals(id)) return "minecraft:ocelot";
         if ("minecraft:iron_golem".equals(id)) return "minecraft:villager_golem";
         if ("minecraft:snow_golem".equals(id)) return "minecraft:snowman";

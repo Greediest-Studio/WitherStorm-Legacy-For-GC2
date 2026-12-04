@@ -544,10 +544,10 @@ public final class AdvancementResourceConverter {
             return "minecraft:skull";
         }
         if ("minecraft:bell".equals(itemId)) {
-            return "futuremc:bell";
+            return "farmers_future_delight:bell";
         }
         if ("minecraft:barrel".equals(itemId)) {
-            return "futuremc:barrel";
+            return "farmers_future_delight:barrel";
         }
         if ("minecraft:firework_rocket".equals(itemId)) {
             return "minecraft:fireworks";
@@ -556,7 +556,7 @@ public final class AdvancementResourceConverter {
             return "minecraft:dye";
         }
         if ("minecraft:suspicious_stew".equals(itemId)) {
-            return "futuremc:suspicious_stew";
+            return "farmers_future_delight:suspicious_stew";
         }
         if ("minecraft:crossbow".equals(itemId)) {
             return "minecraft:bow";
@@ -564,7 +564,7 @@ public final class AdvancementResourceConverter {
         if ("minecraft:honey_bottle".equals(itemId)
                 || "minecraft:honeycomb".equals(itemId)
                 || "minecraft:wither_rose".equals(itemId)) {
-            return "futuremc:" + itemId.substring("minecraft:".length());
+            return "farmers_future_delight:" + itemId.substring("minecraft:".length());
         }
         return itemId;
     }

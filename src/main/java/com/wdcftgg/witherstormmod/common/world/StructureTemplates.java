@@ -301,8 +301,8 @@ public final class StructureTemplates {
         if (path.equals("wither_skeleton_wall_skull")) return new Mapping("minecraft:skull");
         ResourceLocation directId = new ResourceLocation(name);
         if (Block.REGISTRY.containsKey(directId)) return new Mapping(name);
-        ResourceLocation futureId = new ResourceLocation("futuremc", path);
-        if (Block.REGISTRY.containsKey(futureId)) return new Mapping(futureId.toString());
+        ResourceLocation delightId = new ResourceLocation("farmers_future_delight", path);
+        if (Block.REGISTRY.containsKey(delightId)) return new Mapping(delightId.toString());
         if (path.equals("dandelion")) return new Mapping("minecraft:yellow_flower", "type", "dandelion");
         if (path.equals("poppy")) return new Mapping("minecraft:red_flower", "type", "poppy");
         if (path.equals("azure_bluet")) return new Mapping("minecraft:red_flower", "type", "houstonia");
@@ -478,12 +478,14 @@ public final class StructureTemplates {
             NBTTagCompound data = blocks.getCompoundTagAt(index).getCompoundTag("nbt");
             if (!data.hasKey("id", 8)) continue;
             String id = data.getString("id");
-            if ("minecraft:barrel".equals(id) || "minecraft:blast_furnace".equals(id)
-                    || "minecraft:smoker".equals(id) || "minecraft:beehive".equals(id)
+            if ("minecraft:blast_furnace".equals(id) || "minecraft:smoker".equals(id)) {
+                data.setString("id", "farmers_future_delight:cooking_furnace");
+                data.setBoolean("Smoking", "minecraft:smoker".equals(id));
+            } else if ("minecraft:barrel".equals(id) || "minecraft:beehive".equals(id)
                     || "minecraft:bee_nest".equals(id) || "minecraft:bell".equals(id)
                     || "minecraft:campfire".equals(id)) {
-                data.setString("id", "futuremc:" + id.substring("minecraft:".length()));
-                if ("minecraft:bee_nest".equals(id)) data.setString("id", "futuremc:beehive");
+                data.setString("id", "farmers_future_delight:" + id.substring("minecraft:".length()));
+                if ("minecraft:bee_nest".equals(id)) data.setString("id", "farmers_future_delight:beehive");
             } else if (id.startsWith("minecraft:") && (id.contains("jigsaw")
                     || id.contains("lectern") || id.contains("sculk"))) data.removeTag("id");
             if (data.hasKey("LootTable", 8) && data.getString("LootTable").equals("witherstormmod:chests/bowels_general"))

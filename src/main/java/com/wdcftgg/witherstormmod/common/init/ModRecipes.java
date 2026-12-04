@@ -15,9 +15,11 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
-import thedarkcolour.futuremc.recipe.stonecutter.StonecutterRecipes;
+import xy177.farmersfuturedelight.api.WorkstationRecipes;
+import xy177.farmersfuturedelight.api.WorkstationRegistryEvent;
 
 import java.io.InputStream;
+import java.util.Collections;
 import java.util.List;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID)
@@ -34,7 +36,8 @@ public final class ModRecipes {
         GameRegistry.addSmelting(ModBlocks.get("tainted_sand"), new ItemStack(ModBlocks.get("tainted_glass")), 0.1F);
     }
 
-    public static void registerStonecutting() {
+    @SubscribeEvent
+    public static void registerStonecutting(WorkstationRegistryEvent event) {
         int registered = 0;
         try {
             List<String> entries = BundledResources.listEntries(
@@ -49,7 +52,11 @@ public final class ModRecipes {
 
                 Ingredient ingredient = CraftingHelper.getIngredient(converted.get("ingredient"), context);
                 ItemStack result = CraftingHelper.getItemStack(converted.getAsJsonObject("result"), context);
-                StonecutterRecipes.INSTANCE.addRecipe(ingredient, result);
+                String recipePath = entryName.substring(RecipeResourceConverter.RECIPE_PREFIX.length(),
+                        entryName.length() - ".json".length());
+                WorkstationRecipes.register(WorkstationRecipes.Type.STONECUTTING,
+                        new ResourceLocation(Tags.MOD_ID, recipePath),
+                        Collections.singletonList(ingredient), result, 1, 0.0F);
                 registered++;
             }
         } catch (Exception exception) {
@@ -61,7 +68,7 @@ public final class ModRecipes {
                     + " bundled stonecutting recipes but registered " + registered);
         }
         WitherStormMod.LOGGER.info(
-                "Registered {} stonecutting recipes from the bundled Wither Storm resources through Future MC",
+                "Registered {} stonecutting recipes from the bundled Wither Storm resources through Farmer's Future Delight",
                 registered);
     }
 

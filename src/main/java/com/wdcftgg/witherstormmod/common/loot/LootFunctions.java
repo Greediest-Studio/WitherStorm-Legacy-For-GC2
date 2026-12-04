@@ -7,15 +7,14 @@ import com.wdcftgg.witherstormmod.Tags;
 import net.minecraft.init.MobEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.potion.PotionUtils;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.conditions.LootCondition;
 import net.minecraft.world.storage.loot.functions.LootFunction;
 import net.minecraft.world.storage.loot.functions.LootFunctionManager;
 
-import java.util.Collections;
 import java.util.Random;
 
 public final class LootFunctions {
@@ -50,8 +49,15 @@ public final class LootFunctions {
             EffectRange selected = EFFECTS[random.nextInt(EFFECTS.length)];
             int seconds = selected.minimumSeconds
                     + random.nextInt(selected.maximumSeconds - selected.minimumSeconds + 1);
-            PotionUtils.appendEffects(stack, Collections.singletonList(
-                    new PotionEffect(selected.potion, seconds * 20)));
+            // 末世之乐的迷之炖菜读取 Effects，而不是药水的 CustomPotionEffects。
+            NBTTagCompound effect = new NBTTagCompound();
+            effect.setString("EffectId", selected.potion.getRegistryName().toString());
+            effect.setInteger("Duration", seconds * 20);
+            NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
+            NBTTagList effects = tag.getTagList("Effects", 10);
+            effects.appendTag(effect);
+            tag.setTag("Effects", effects);
+            stack.setTagCompound(tag);
             return stack;
         }
 

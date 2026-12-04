@@ -43,7 +43,7 @@ import org.apache.logging.log4j.Logger;
 import java.time.LocalDate;
 
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION,
-        dependencies = "required-after:futuremc",
+        dependencies = "required-after:farmers_future_delight@[1.6.1,)",
         guiFactory = "com.wdcftgg.witherstormmod.client.config.WitherStormGuiFactory")
 public class WitherStormMod {
 
@@ -111,7 +111,6 @@ public class WitherStormMod {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         ModRecipes.registerSmelting();
-        ModRecipes.registerStonecutting();
         proxy.init(event);
     }
 

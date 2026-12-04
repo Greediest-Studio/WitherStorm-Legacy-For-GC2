@@ -40,7 +40,7 @@ import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import thedarkcolour.futuremc.entity.bee.EntityBee;
+import xy177.farmersfuturedelight.common.entity.EntityBee;
 
 import java.util.Collections;
 import java.util.Set;

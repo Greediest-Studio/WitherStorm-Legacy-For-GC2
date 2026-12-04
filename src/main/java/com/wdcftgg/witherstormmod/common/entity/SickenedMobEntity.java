@@ -416,7 +416,7 @@ public abstract class SickenedMobEntity extends EntityMob {
     protected SoundEvent getAmbientSound() {
         String type = getSickenedType();
         if ("sickened_bee".equals(type)) return registeredSound(
-                "futuremc:bee_passive", SoundEvents.ENTITY_BAT_AMBIENT);
+                "farmers_future_delight:entity.bee.ambient", SoundEvents.ENTITY_BAT_AMBIENT);
         if ("sickened_cat".equals(type)) return SoundEvents.ENTITY_CAT_AMBIENT;
         if ("sickened_chicken".equals(type)) return SoundEvents.ENTITY_CHICKEN_AMBIENT;
         if ("sickened_cow".equals(type) || "sickened_mushroom_cow".equals(type)) {
@@ -451,7 +451,7 @@ public abstract class SickenedMobEntity extends EntityMob {
     protected SoundEvent getHurtSound(DamageSource source) {
         String type = getSickenedType();
         if ("sickened_bee".equals(type)) return registeredSound(
-                "futuremc:bee_hurt", SoundEvents.ENTITY_BAT_HURT);
+                "farmers_future_delight:entity.bee.hurt", SoundEvents.ENTITY_BAT_HURT);
         if ("sickened_cat".equals(type)) return SoundEvents.ENTITY_CAT_HURT;
         if ("sickened_chicken".equals(type)) return SoundEvents.ENTITY_CHICKEN_HURT;
         if ("sickened_cow".equals(type) || "sickened_mushroom_cow".equals(type)) {
@@ -478,7 +478,7 @@ public abstract class SickenedMobEntity extends EntityMob {
     protected SoundEvent getDeathSound() {
         String type = getSickenedType();
         if ("sickened_bee".equals(type)) return registeredSound(
-                "futuremc:bee_death", SoundEvents.ENTITY_BAT_DEATH);
+                "farmers_future_delight:entity.bee.death", SoundEvents.ENTITY_BAT_DEATH);
         if ("sickened_cat".equals(type)) return SoundEvents.ENTITY_CAT_DEATH;
         if ("sickened_chicken".equals(type)) return SoundEvents.ENTITY_CHICKEN_DEATH;
         if ("sickened_cow".equals(type) || "sickened_mushroom_cow".equals(type)) {

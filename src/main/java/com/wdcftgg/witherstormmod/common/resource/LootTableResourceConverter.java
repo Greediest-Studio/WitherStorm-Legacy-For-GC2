@@ -99,10 +99,10 @@ public final class LootTableResourceConverter {
         converted.remove("children");
         converted.remove("expand");
         String itemName = string(converted, "name");
-        if ("minecraft:wither_rose".equals(itemName)) converted.addProperty("name", "futuremc:wither_rose");
+        if ("minecraft:wither_rose".equals(itemName)) converted.addProperty("name", "farmers_future_delight:wither_rose");
         if ("minecraft:phantom_membrane".equals(itemName)) converted.addProperty("name", "minecraft:leather");
         if ("minecraft:crossbow".equals(itemName)) converted.addProperty("name", "minecraft:bow");
-        if ("minecraft:suspicious_stew".equals(itemName)) converted.addProperty("name", "futuremc:suspicious_stew");
+        if ("minecraft:suspicious_stew".equals(itemName)) converted.addProperty("name", "farmers_future_delight:suspicious_stew");
         if ("minecraft:glow_berries".equals(itemName)) converted.addProperty("name", "minecraft:melon");
         if ("minecraft:enchanted_golden_apple".equals(itemName)) {
             converted.addProperty("name", "minecraft:golden_apple");

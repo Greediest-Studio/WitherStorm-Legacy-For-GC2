@@ -58,7 +58,7 @@ import javax.annotation.Nullable;
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID)
 public final class WitherStormCombatEvents {
 
-    private static final ResourceLocation WITHER_ROSE = new ResourceLocation("futuremc", "wither_rose");
+    private static final ResourceLocation WITHER_ROSE = new ResourceLocation("farmers_future_delight", "wither_rose");
     private static final String KILLED_BY_STORM_NBT = Tags.MOD_ID + "KilledByStorm";
     private static final Field EXPLOSION_SOURCE_FIELD = ObfuscationReflectionHelper.findField(
             Explosion.class, "field_77283_e");

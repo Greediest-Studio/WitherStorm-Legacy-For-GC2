@@ -131,8 +131,8 @@ import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.common.IShearable;
 import net.minecraftforge.common.ForgeModContainer;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import thedarkcolour.futuremc.entity.trident.Trident;
-import thedarkcolour.futuremc.registry.FSounds;
+import xy177.farmersfuturedelight.common.entity.EntityTrident;
+import xy177.farmersfuturedelight.common.registry.FFDSounds;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -145,7 +145,7 @@ import java.util.UUID;
 
 public final class SickenedEntities {
 
-    private static final ResourceLocation FUTURE_MC_TRIDENT = new ResourceLocation("futuremc", "trident");
+    private static final ResourceLocation TRIDENT_ID = new ResourceLocation("farmers_future_delight", "trident");
 
     private SickenedEntities() {
     }
@@ -300,7 +300,7 @@ public final class SickenedEntities {
             if (cannotEnterHiveTicks > 0) --cannotEnterHiveTicks;
             if (hivePosition != null && ticksExisted % 20 == 0
                     && !(world.getTileEntity(hivePosition)
-                    instanceof thedarkcolour.futuremc.tile.BeeHiveTile)) {
+                    instanceof xy177.farmersfuturedelight.common.tile.TileEntityBeehive)) {
                 hivePosition = null;
             }
             EntityLivingBase target = getAttackTarget();
@@ -340,7 +340,7 @@ public final class SickenedEntities {
                     ((EntityLivingBase) target).addPotionEffect(
                             new PotionEffect(MobEffects.WITHER, 75 * difficulty, 1));
                 }
-                playSound(FSounds.BEE_STING, 1.0F, 0.8F);
+                playSound(FFDSounds.BEE_STING, 1.0F, 0.8F);
             }
             return attacked;
         }
@@ -510,7 +510,7 @@ public final class SickenedEntities {
                 if (bee.getRNG().nextFloat() < 0.05F
                         && pollinationTicks > lastPollinationSoundTick + 60) {
                     lastPollinationSoundTick = pollinationTicks;
-                    bee.playSound(FSounds.BEE_POLLINATE, 1.0F, 1.0F);
+                    bee.playSound(FFDSounds.BEE_POLLINATE, 1.0F, 1.0F);
                 }
             }
         }
@@ -2840,9 +2840,9 @@ public final class SickenedEntities {
 
         @Override
         public void attackEntityWithRangedAttack(EntityLivingBase target, float distanceFactor) {
-            Item tridentItem = getFutureTrident();
+            Item tridentItem = getTrident();
             if (tridentItem == null) return;
-            Trident trident = new Trident(world, this, new ItemStack(tridentItem));
+            EntityTrident trident = new EntityTrident(world, this, new ItemStack(tridentItem));
             double dx = target.posX - posX;
             double dy = target.posY + target.height / 3.0D - trident.posY;
             double dz = target.posZ - posZ;
@@ -2850,7 +2850,7 @@ public final class SickenedEntities {
             trident.shoot(dx, dy + horizontalDistance * 0.2D, dz, 1.6F,
                     14 - world.getDifficulty().getId() * 4);
             swingArm(EnumHand.MAIN_HAND);
-            playSound(FSounds.INSTANCE.getTRIDENT_THROW(), 1.0F,
+            playSound(FFDSounds.TRIDENT_THROW, 1.0F,
                     1.0F / (rand.nextFloat() * 0.4F + 0.8F));
             world.spawnEntity(trident);
         }
@@ -2877,7 +2877,7 @@ public final class SickenedEntities {
             }
 
             private boolean hasTrident() {
-                Item trident = getFutureTrident();
+                Item trident = getTrident();
                 return trident != null && zombie.getHeldItemMainhand().getItem() == trident;
             }
         }
@@ -4795,8 +4795,8 @@ public final class SickenedEntities {
     }
 
     @Nullable
-    private static Item getFutureTrident() {
-        return ForgeRegistries.ITEMS.getValue(FUTURE_MC_TRIDENT);
+    private static Item getTrident() {
+        return ForgeRegistries.ITEMS.getValue(TRIDENT_ID);
     }
 
     private static void initializeTaintedPumpkinHead(SickenedMobEntity entity) {
