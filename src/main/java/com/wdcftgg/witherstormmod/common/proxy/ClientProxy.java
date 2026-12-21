@@ -246,7 +246,10 @@ public class ClientProxy extends CommonProxy {
             Entity entity = world.getEntityByID(entityId);
             if (!(entity instanceof EntityLivingBase)) return;
             WitherSicknessTracker tracker = WitherSicknessCapability.get((EntityLivingBase) entity);
-            if (tracker != null) tracker.read(data);
+            if (tracker != null) {
+                tracker.read(data);
+                WitherStormClientEvents.trackClientSickness(world, tracker);
+            }
         });
     }
 

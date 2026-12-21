@@ -4099,6 +4099,9 @@ public final class SupplementalEntities {
         public boolean isInsideTractorBeam(Entity entity, double radius) {
             return segmentManager.findContainingTractorBeamHead(entity, radius) >= 0;
         }
+        public AxisAlignedBB getSearchBox() {
+            return segmentManager.getSearchBox();
+        }
         public boolean isEntityNearby(Entity entity) {
             return entity != null && segmentManager.getSearchBox().contains(entity.getPositionVector());
         }

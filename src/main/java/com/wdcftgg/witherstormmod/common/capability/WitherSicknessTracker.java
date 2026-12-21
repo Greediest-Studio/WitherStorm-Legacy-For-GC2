@@ -1,6 +1,7 @@
 package com.wdcftgg.witherstormmod.common.capability;
 
 import com.wdcftgg.witherstormmod.common.config.WitherStormConfig;
+import com.wdcftgg.witherstormmod.common.event.WitherSicknessEvents;
 import com.wdcftgg.witherstormmod.common.init.ModEffects;
 import com.wdcftgg.witherstormmod.common.network.ModNetwork;
 import com.wdcftgg.witherstormmod.common.potion.WitherSicknessEffect;
@@ -119,9 +120,11 @@ public final class WitherSicknessTracker {
         nearStorm = original.nearStorm;
         actuallyImmune = original.actuallyImmune;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public NBTTagCompound write() {
+        refreshImmunity();
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("ProximityTicks", proximityTicks);
         tag.setInteger("DelayTicks", delayTicks);
@@ -157,15 +160,21 @@ public final class WitherSicknessTracker {
         beingCured = tag.getBoolean("IsBeingCured");
         totalCures = tag.getInteger("TotalCures");
         if (tag.hasKey("IsActuallyImmune")) actuallyImmune = tag.getBoolean("IsActuallyImmune");
+        trackIfNeeded();
     }
 
-    private boolean isImmuneToWitherSickness() {
-        if (!WitherStormConfig.witherSicknessEnabled) return true;
+    public boolean isPermanentlyImmune() {
+        if (entity == null) return false;
         if (!immuneTagEvaluated) {
             immuneByTag = UpstreamEntityTags.contains(UpstreamEntityTags.WITHER_SICKNESS_IMMUNE, entity);
             immuneTagEvaluated = true;
         }
         return immuneByTag;
+    }
+
+    private boolean isImmuneToWitherSickness() {
+        if (!WitherStormConfig.witherSicknessEnabled) return true;
+        return isPermanentlyImmune();
     }
 
     public boolean hasActiveState() {
@@ -174,8 +183,23 @@ public final class WitherSicknessTracker {
                 || contacts > 0 || amplifier > 0;
     }
 
-    public void tick() {
-        if (entity == null || entity.world == null || entity.world.isRemote) return;
+    public boolean needsServerTick() {
+        return hasActiveState() || shouldSynchronize;
+    }
+
+    public boolean needsClientTick() {
+        return infected && delayTicks < getApplicationDelay()
+                || beingCured && cureDelayTicks < getCureDelay();
+    }
+
+    public NBTTagCompound writeForDirectSync() {
+        NBTTagCompound tag = write();
+        shouldSynchronize = false;
+        return tag;
+    }
+
+    private boolean refreshImmunity() {
+        if (entity == null || entity.world == null || entity.world.isRemote) return actuallyImmune;
         boolean immune = isImmuneToWitherSickness();
         if (actuallyImmune != immune) {
             actuallyImmune = immune;
@@ -183,7 +207,19 @@ public final class WitherSicknessTracker {
                 shouldSynchronize = true;
             }
         }
-        if (actuallyImmune) {
+        return actuallyImmune;
+    }
+
+    private void trackIfNeeded() {
+        if (entity != null && entity.world != null && !entity.world.isRemote
+                && entity.isAddedToWorld() && needsServerTick() && !isPermanentlyImmune()) {
+            WitherSicknessEvents.trackActive(this);
+        }
+    }
+
+    public void tick() {
+        if (entity == null || entity.world == null || entity.world.isRemote) return;
+        if (refreshImmunity()) {
             synchronizeIfNeeded();
             return;
         }
@@ -275,30 +311,33 @@ public final class WitherSicknessTracker {
     }
 
     public void beginInfection() {
-        if (actuallyImmune) return;
+        if (refreshImmunity()) return;
         infected = true;
         beingCured = false;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void infect() {
-        if (beingCured || actuallyImmune
+        if (beingCured || refreshImmunity()
                 || entity.isEntityInvulnerable(WitherSicknessEffect.DAMAGE_SOURCE)
                 || entity instanceof EntityPlayer && ((EntityPlayer) entity).capabilities.isCreativeMode) return;
         totalInfections++;
         entity.addPotionEffect(createEffect(getAmplifier()));
         if (WitherStormConfig.increaseAmplifier) amplifier++;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void beginCure() {
-        if (!infected || beingCured || actuallyImmune) return;
+        if (!infected || beingCured || refreshImmunity()) return;
         beingCured = true;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void cure() {
-        if (!infected || actuallyImmune) return;
+        if (!infected || refreshImmunity()) return;
         entity.removePotionEffect(ModEffects.WITHER_SICKNESS);
         infected = false;
         proximityTicks = 0;
@@ -306,6 +345,7 @@ public final class WitherSicknessTracker {
         beingCured = false;
         totalCures++;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void resetInfection() {
@@ -318,13 +358,15 @@ public final class WitherSicknessTracker {
         contactsDecreaseTicks = 0;
         cureDelayTicks = 0;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void countContact() {
-        if (actuallyImmune) return;
+        if (refreshImmunity()) return;
         contacts++;
         shouldSynchronize = true;
         if (contacts > requiredContacts) beginInfection();
+        trackIfNeeded();
     }
 
     public int getRequiredProximityTicks() {
@@ -356,7 +398,7 @@ public final class WitherSicknessTracker {
     }
 
     public boolean isActuallyImmune() {
-        return actuallyImmune;
+        return refreshImmunity();
     }
 
     public boolean isNearStorm() {
@@ -364,22 +406,25 @@ public final class WitherSicknessTracker {
     }
 
     public void setNearStorm(boolean value) {
-        if (actuallyImmune || nearStorm == value) return;
+        if (refreshImmunity() || nearStorm == value) return;
         nearStorm = value;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void setInfected(boolean value) {
-        if (actuallyImmune || infected == value) return;
+        if (refreshImmunity() || infected == value) return;
         infected = value;
         if (value) beingCured = false;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public void setProximityTicks(int value) {
-        if (actuallyImmune || proximityTicks == value) return;
+        if (refreshImmunity() || proximityTicks == value) return;
         proximityTicks = value;
         shouldSynchronize = true;
+        trackIfNeeded();
     }
 
     public int getProximityTicks() {

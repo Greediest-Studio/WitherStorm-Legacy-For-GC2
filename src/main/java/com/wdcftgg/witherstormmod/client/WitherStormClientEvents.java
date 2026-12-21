@@ -93,6 +93,7 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -101,6 +102,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 @Mod.EventBusSubscriber(modid = Tags.MOD_ID, value = Side.CLIENT)
 public final class WitherStormClientEvents {
@@ -141,6 +143,9 @@ public final class WitherStormClientEvents {
     private static long sicknessHealthBlinkTime;
     private static RenderWorldLastEvent lastWorldEffectsEvent;
     private static int lastWorldEffectsDiagnosticTick = Integer.MIN_VALUE;
+    private static World clientSicknessWorld;
+    private static final Set<WitherSicknessTracker> ACTIVE_CLIENT_SICKNESS_TRACKERS =
+            Collections.newSetFromMap(new WeakHashMap<WitherSicknessTracker, Boolean>());
 
     private WitherStormClientEvents() {
     }
@@ -256,6 +261,8 @@ public final class WitherStormClientEvents {
             bowelsMoodDelay = 0;
             PostProcessingShaders.INSTANCE.setSource(null);
             WitherStormModelLifecycle.clearAll();
+            clientSicknessWorld = null;
+            ACTIVE_CLIENT_SICKNESS_TRACKERS.clear();
             return;
         }
         if (witherStormLoopWorld != minecraft.world) {
@@ -1275,12 +1282,39 @@ public final class WitherStormClientEvents {
     }
 
 
+    public static void trackClientSickness(World world, WitherSicknessTracker tracker) {
+        if (world == null || tracker == null) return;
+        if (clientSicknessWorld != world) {
+            clientSicknessWorld = world;
+            ACTIVE_CLIENT_SICKNESS_TRACKERS.clear();
+        }
+        if (tracker.needsClientTick()) {
+            ACTIVE_CLIENT_SICKNESS_TRACKERS.add(tracker);
+        } else {
+            ACTIVE_CLIENT_SICKNESS_TRACKERS.remove(tracker);
+        }
+    }
+
     private static void tickWitherSicknessTrackers(Minecraft minecraft) {
-        for (Entity entity : minecraft.world.loadedEntityList) {
-            if (!(entity instanceof EntityLivingBase)) continue;
-            WitherSicknessTracker tracker =
-                    WitherSicknessCapability.get((EntityLivingBase) entity);
-            if (tracker != null) tracker.tickClient();
+        World world = minecraft.world;
+        if (world == null || clientSicknessWorld != world) {
+            clientSicknessWorld = world;
+            ACTIVE_CLIENT_SICKNESS_TRACKERS.clear();
+            return;
+        }
+        if (ACTIVE_CLIENT_SICKNESS_TRACKERS.isEmpty()) return;
+        Iterator<WitherSicknessTracker> iterator = ACTIVE_CLIENT_SICKNESS_TRACKERS.iterator();
+        while (iterator.hasNext()) {
+            WitherSicknessTracker tracker = iterator.next();
+            EntityLivingBase entity = tracker.getEntity();
+            if (entity == null || entity.isDead || entity.world != world || !entity.isAddedToWorld()) {
+                iterator.remove();
+                continue;
+            }
+            tracker.tickClient();
+            if (!tracker.needsClientTick()) {
+                iterator.remove();
+            }
         }
     }
 
